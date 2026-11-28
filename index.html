@@ -39,6 +39,20 @@
     
     <section class="badamail-list">
         <article class="badamail-item">
+          <div class="badamail-date">2026-11-29 08:11:57</div>
+          <p class="badamail-text">⚓ 플린트: 항해가 순조롭군.</p>
+          <a class="badamail-link" href="badamail-20261129-081157.html">자세히 보기</a>
+        </article>
+                    
+
+        <article class="badamail-item">
+          <div class="badamail-date">2026-11-28 17:25:55</div>
+          <p class="badamail-text">⚓ 플린트: 선수 쪽에서 뭘 보고 있었어?</p>
+          <a class="badamail-link" href="badamail-20261128-172555.html">자세히 보기</a>
+        </article>
+                    
+
+        <article class="badamail-item">
           <div class="badamail-date">2026-11-27 23:08:39</div>
           <p class="badamail-text">⚓ 플린트: 항구의 불빛이 하나둘 켜지는군.</p>
           <a class="badamail-link" href="badamail-20261127-230839.html">자세히 보기</a>
@@ -337,7 +351,7 @@
       const a = event.acceleration;
       if (!a || ![a.x, a.y, a.z].every(Number.isFinite)) return;
       const now = performance.now();
-      if (now < cooldown || Math.hypot(a.x, a.y, a.z) < 10 || now - lastMotion < 180) return;
+      if (now < cooldown || Math.hypot(a.x, a.y, a.z) < 12 || now - lastMotion < 180) return;
       lastMotion = now;
       shakes = now - lastShake > 900 ? 1 : shakes + 1;
       lastShake = now;

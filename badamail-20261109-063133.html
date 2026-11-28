@@ -72,7 +72,7 @@
       const a = event.acceleration;
       if (!a || ![a.x, a.y, a.z].every(Number.isFinite)) return;
       const now = performance.now();
-      if (now < cooldown || Math.hypot(a.x, a.y, a.z) < 10 || now - lastMotion < 180) return;
+      if (now < cooldown || Math.hypot(a.x, a.y, a.z) < 12 || now - lastMotion < 180) return;
       lastMotion = now;
       shakes = now - lastShake > 900 ? 1 : shakes + 1;
       lastShake = now;
