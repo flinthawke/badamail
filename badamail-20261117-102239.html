@@ -95,15 +95,15 @@
       flip();
     });
     let permissionRequested = false;
-    if (header) header.addEventListener('click', function (event) {
-      if (!mobile.matches || motionEnabled || permissionRequested || event.target.closest('a, button, input, label')) return;
+    document.addEventListener('click', function () {
+      if (!mobile.matches || motionEnabled || permissionRequested) return;
       if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
         permissionRequested = true;
         DeviceMotionEvent.requestPermission().then(function (permission) {
           if (permission === 'granted') enableMotion();
         }).catch(function () {});
       }
-    });
+    }, true);
   })();
   </script>
 </body>
