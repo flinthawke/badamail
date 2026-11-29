@@ -66,13 +66,15 @@
     mobile.addEventListener('change', apply);
     let clicks = 0, lastClick = 0;
     let motionEnabled = false;
+    let motionReceived = false;
     let lastMotion = 0, lastShake = 0, shakes = 0, cooldown = 0;
     function motion(event) {
       if (!mobile.matches) return;
       const a = event.acceleration;
       if (!a || ![a.x, a.y, a.z].every(Number.isFinite)) return;
+      motionReceived = true;
       const now = performance.now();
-      if (now < cooldown || Math.hypot(a.x, a.y, a.z) < 12 || now - lastMotion < 180) return;
+      if (now < cooldown || Math.hypot(a.x, a.y, a.z) < 10 || now - lastMotion < 180) return;
       lastMotion = now;
       shakes = now - lastShake > 900 ? 1 : shakes + 1;
       lastShake = now;
@@ -84,7 +86,7 @@
         motionEnabled = true;
       }
     }
-    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') enableMotion();
+    if (typeof DeviceMotionEvent !== 'undefined') enableMotion();
     if (header) header.addEventListener('click', function (event) {
       if (event.target.closest('a, button, input, label')) return;
       const now = performance.now();
@@ -96,7 +98,7 @@
     });
     let permissionRequested = false;
     document.addEventListener('click', function () {
-      if (!mobile.matches || motionEnabled || permissionRequested) return;
+      if (!mobile.matches || motionReceived || permissionRequested) return;
       if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
         permissionRequested = true;
         DeviceMotionEvent.requestPermission().then(function (permission) {
