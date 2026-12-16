@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="en" href="https://blackship.kr/en/badamail/badamail-2.html">
   <link rel="alternate" hreflang="x-default" href="https://blackship.kr/badamail/badamail-2.html">
   <link rel="icon" href="../favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="../style.css?v=9d920babb282">
+  <link rel="stylesheet" href="../style.css?v=fb22b9cabde7">
 </head>
 <body>
   <header class="site-header">
@@ -36,6 +36,66 @@
     <h1>바다메일</h1>
     <p>블랙쉽 선장 플린트호크가 인터넷 바다 위로 띄우는 짧은 잡담과 항해 기록입니다.</p>
     
+    
+    <section class="catalog-search" id="mail-search">
+      <input type="search" class="catalog-query" placeholder="바다메일 검색" aria-label="바다메일 검색">
+      <p role="status" class="mail-search-status" hidden></p>
+      <section class="badamail-list mail-search-results" hidden></section>
+    </section>
+    <script>
+    (() => {
+      const root = document.getElementById('mail-search');
+      const input = root.querySelector('input');
+      const status = root.querySelector('.mail-search-status');
+      const results = root.querySelector('.mail-search-results');
+      let indexPromise, revision = 0;
+      const normalize = value => value.normalize('NFKC').toLowerCase();
+      async function update() {
+        const token = ++revision;
+        const query = normalize(input.value.trim());
+        const original = document.getElementById('mail-original');
+        original.hidden = !!query;
+        results.hidden = !query;
+        results.replaceChildren();
+        status.hidden = !query;
+        if (!query) return;
+        status.textContent = "검색 데이터 불러오는 중…";
+        try {
+          if (!indexPromise) indexPromise = fetch('search-index.json', {cache: 'no-cache'})
+            .then(response => { if (!response.ok) throw Error(response.status); return response.json(); })
+            .catch(error => { indexPromise = null; throw error; });
+          const entries = await indexPromise;
+          if (token !== revision) return;
+          const words = query.split(/\s+/);
+          const fragment = document.createDocumentFragment();
+          for (const entry of entries) {
+            const text = normalize([entry.date, entry.excerpt, entry.body].join(' '));
+            if (!words.every(word => text.includes(word))) continue;
+            const article = document.createElement('article');
+            article.className = 'badamail-item';
+            const date = document.createElement('div');
+            date.className = 'badamail-date'; date.textContent = entry.date;
+            const excerpt = document.createElement('p');
+            excerpt.className = 'badamail-text'; excerpt.textContent = entry.excerpt;
+            const link = document.createElement('a');
+            link.className = 'badamail-link';
+            link.href = 'badamail-' + encodeURIComponent(entry.slug) + '.html';
+            link.textContent = "자세히 보기";
+            article.append(date, excerpt, link); fragment.append(article);
+          }
+          status.hidden = fragment.childElementCount > 0;
+          status.textContent = "검색 결과가 없습니다.";
+          results.append(fragment);
+        } catch (error) {
+          if (token === revision) status.textContent = "검색 데이터를 불러오지 못했습니다. 다시 시도해 주세요.";
+        }
+      }
+      input.addEventListener('input', update);
+      document.addEventListener('DOMContentLoaded', update);
+    })();
+    </script>
+    
+    <div id="mail-original">
     <nav class="badamail-pagination" aria-label="Badamail pagination"><a class="badamail-link" href="index.html">← 이전</a> <span class="badamail-page-status">페이지 2 / 2</span></nav>
     <section class="badamail-list">
         <article class="badamail-item">
@@ -101,6 +161,7 @@
         </article>
                     </section>
     <nav class="badamail-pagination" aria-label="Badamail pagination"><a class="badamail-link" href="index.html">← 이전</a> <span class="badamail-page-status">페이지 2 / 2</span></nav>
+    </div>
         
   </main>
 
